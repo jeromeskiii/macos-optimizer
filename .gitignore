@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+._*
+
+# Downloaded tools (fetched on first run)
+bin/displayplacer
+bin/
+
+# Local logs
+*.log
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Secrets — never commit these
+.env
+*.token
+credentials*
