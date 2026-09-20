@@ -81,6 +81,9 @@ show_menu() {
     echo "  ${BOLD}7${RESET})  🧹  Maintenance — caches & cleanup"
     echo "  ${BOLD}8${RESET})  🩺  Health check"
     echo "  ${BOLD}9${RESET})  ↩️   Undo / restore everything"
+    echo "  ${BOLD}L${RESET})  🐌  Lag diagnosis ${DIM}(find out why it's slow)${RESET}"
+    echo "  ${BOLD}G${RESET})  🎮  Gaming mode ${DIM}(tune MuMuPlayer / Android emulators)${RESET}"
+    echo "  ${BOLD}B${RESET})  📱  BGMI view ${DIM}(iPad 4:3 stretch / standard)${RESET}"
     echo "  ${BOLD}0${RESET})  Exit"
     echo ""
 }
@@ -191,8 +194,11 @@ main() {
             7) run_script "Maintenance" "$SCRIPTS/05-maintenance.sh"; break ;;
             8) run_script "Health Check" "$SCRIPTS/health-check.sh"; break ;;
             9) run_script "Undo / Restore" "$SCRIPTS/undo-restore.sh"; break ;;
+            l|L) run_script "Lag Diagnosis" "$SCRIPTS/lag-diagnosis.sh"; break ;;
+            g|G) run_script "Gaming Mode" "$SCRIPTS/07-gaming-mode.sh"; break ;;
+            b|B) run_script "BGMI View" "$SCRIPTS/08-bgmi-view.sh"; break ;;
             0) echo "  Bye! 👋"; exit 0 ;;
-            *) warn "Please enter a number from 0-9." ;;
+            *) warn "Please enter a number from 0-9, or L / G / B for the extra tools." ;;
         esac
     done
 

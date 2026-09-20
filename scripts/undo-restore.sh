@@ -58,6 +58,7 @@ ok "System & UI defaults restored"
 # ---------- Mouse / trackpad ----------
 for k in \
     "-g com.apple.mouse.scaling" \
+    "-g com.apple.mouse.linear" \
     "-g com.apple.scrollwheel.scaling" \
     "-g com.apple.swipescrolldirection" \
     "-g com.apple.trackpad.scaling" \
@@ -83,15 +84,13 @@ for a in com.linearmouse.autostart com.user.weekly-maintenance com.user.display-
     fi
 done
 
-# ---------- Optional: LinearMouse ----------
-echo ""
-read -r -p "  Remove LinearMouse app + config? (yes/no): " RM
-if [ "$RM" = "yes" ]; then
+# ---------- Legacy cleanup: LinearMouse ----------
+# Earlier versions of this toolkit installed LinearMouse. Mouse
+# optimization is now 100% native, so clean up any leftover install.
+if [ -d "$HOME/Applications/LinearMouse.app" ] || [ -d "$HOME/.linearmouse" ]; then
     pkill -x LinearMouse 2>/dev/null
     rm -rf "$HOME/Applications/LinearMouse.app" "$HOME/.linearmouse" 2>/dev/null
-    ok "LinearMouse removed"
-else
-    echo "  ${D}LinearMouse kept.${N}"
+    ok "Legacy LinearMouse install removed (no longer needed)"
 fi
 
 # ---------- Restart ----------

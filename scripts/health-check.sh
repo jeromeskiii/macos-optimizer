@@ -67,8 +67,8 @@ printf "  %s Reduce Transparency  %s\n" "$(tick "$(defaults read com.apple.unive
 printf "  %s Keyboard repeat      %s\n" "$([ "$(defaults read NSGlobalDomain KeyRepeat 2>/dev/null || echo 6)" -le 2 ] && echo 1 || echo 0)" ""
 printf "  %s Crash dialog off     %s\n" "$([ "$(defaults read com.apple.CrashReporter DialogType 2>/dev/null || echo prompt)" = "none" ] && echo 1 || echo 0)" ""
 printf "  %s Auto-update off      %s\n" "$(tick "$([ "$(defaults read com.apple.SoftwareUpdate AutomaticCheckEnabled 2>/dev/null || echo 1)" = "0" ] && echo 1 || echo 0)")" ""
-printf "  %s LinearMouse installed %s\n" "$([ -d "$HOME/Applications/LinearMouse.app" ] && echo 1 || echo 0)" ""
-printf "  %s LinearMouse running   %s\n" "$(pgrep -x LinearMouse >/dev/null 2>&1 && echo 1 || echo 0)" ""
+printf "  %s Mouse accel off       %s\n" "$([ "$(defaults read -g com.apple.mouse.scaling 2>/dev/null || echo 0)" = "-1" ] && echo 1 || echo 0)" ""
+printf "  %s Natural scrolling     %s\n" "$(tick "$(defaults read -g com.apple.swipescrolldirection 2>/dev/null || echo 1)")" ""
 
 echo ""
 echo "${D}  Re-run any script from scripts/ to fix ✗ items.${N}"

@@ -4,9 +4,10 @@
 
 ### Is this safe to run?
 
-Yes. Every script is plain text you can read before running. Nothing is
-downloaded except `displayplacer` and `LinearMouse`, both from their official
-GitHub releases. Nothing phones home. And `undo-restore.sh` reverts everything.
+Yes. Every script is plain text you can read before running. The only thing
+ever downloaded is `displayplacer`, from its official GitHub releases — and
+only if you use the display profiles. The mouse optimization is 100% native
+and installs nothing. Nothing phones home. And `undo-restore.sh` reverts everything.
 
 ---
 
@@ -82,11 +83,27 @@ You may want to keep `CriticalUpdateInstall` on for automatic security patches
 
 ### My mouse still doesn't feel like a trackpad!
 
-99% of the time it's the **Accessibility permission**:
+Two things to check, in order:
 
-**System Settings → Privacy & Security → Accessibility → enable LinearMouse**
+**1. Have you logged out since running the script?**
 
-Without it, macOS keeps pointer acceleration on and LinearMouse can't help.
+Pointer acceleration is read at login. Either log out and back in, or open
+**System Settings → Mouse** and nudge the Tracking speed slider, then move it back.
+
+**2. Is pointer acceleration actually off?**
+
+```bash
+defaults read -g com.apple.mouse.scaling
+```
+
+It should print `-1`. If it prints a positive number, acceleration is still on —
+re-run `bash scripts/04-mouse-optimize.sh`.
+
+**If it still feels wrong:** inertial (momentum) scrolling on a wheel mouse is
+the one thing native macOS can't do. If that's what you're missing, a
+third-party tool like [LinearMouse](https://linearmouse.app) or
+[Mos](https://mos.caldis.me) will add it. This toolkit deliberately doesn't
+require them.
 
 ---
 
@@ -124,8 +141,8 @@ Or use the interactive menu: `bash install.sh`
 bash scripts/undo-restore.sh
 ```
 
-Then delete the cloned folder. Nothing else is left behind (except the
-optional LinearMouse app, which the undo script can also remove).
+Then delete the cloned folder. Nothing else is left behind — the mouse
+optimization uses only native settings, so there's no app to uninstall.
 
 ---
 
