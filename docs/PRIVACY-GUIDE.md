@@ -7,15 +7,12 @@ Nothing is hidden. Read it, verify it, and decide for yourself.
 
 ## Why bother?
 
-By default, macOS sends Apple:
+By default, macOS can send Apple crash/diagnostic reports and usage analytics.
+Some people are fine with this. Some aren't. If you'd rather keep routine
+diagnostics local, this toolkit turns **those** off.
 
-- Crash and diagnostic reports
-- Usage analytics
-- Siri/dictation samples
-- Advertising identifiers
-
-Some people are fine with this. Some aren't. If you'd rather keep it local,
-this toolkit turns it off.
+It does **not** disable Siri, Dictation, Handoff, or AirDrop — use System
+Settings for those.
 
 > **Note:** This does **not** make you anonymous. It just stops *routine*
 > diagnostic reporting. It is not a substitute for a VPN or Tor.
@@ -91,22 +88,20 @@ You still get **security updates** — you just check for them manually
 
 ---
 
-### 6. Siri, Handoff, AirDrop
+### 6. Not changed by this script
 
-| Feature | Key | Effect |
-|---|---|---|
-| Siri | `com.apple.assistant.support` | Disabled |
-| Dictation | same | Disabled |
-| Handoff | `com.apple.coreservices.useractivityd` | Advertising/receiving off |
-| AirDrop scanning | `com.apple.NetworkBrowser` | Background scan off |
+The following are **out of scope** for `02-disable-tracking.sh` (manage in
+System Settings if desired):
 
-AirDrop still works when you open the AirDrop window — it just doesn't
-scan constantly in the background.
+- Siri / Dictation
+- Handoff / Continuity advertising
+- AirDrop background scanning
 
 ---
 
 ## What this does NOT touch
 
+- Siri, Dictation, Handoff, AirDrop (see above)
 - iCloud sync (photos, files, keychain)
 - Find My Mac
 - FileVault
@@ -162,7 +157,6 @@ Turning off telemetry:
 **Cons**
 - Apple gets less signal to fix bugs you hit
 - You must check for updates yourself
-- Some features (like improved Siri) work less well
 
 There's no single right answer. This toolkit gives you the *choice* —
 which is the point.

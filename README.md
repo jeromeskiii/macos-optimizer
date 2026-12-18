@@ -51,7 +51,7 @@ The installer shows a menu — pick what you want, or run **everything at once**
 | 🖱️ **Mouse** | Make any external mouse feel like a MacBook trackpad — 1:1 pointer, no acceleration. **Native only, installs nothing** |
 | 🧠 **Memory** | Free RAM on demand, quit memory hogs, lower baseline footprint — vital for 8 GB Macs |
 | 🎮 **Gaming** | Tune Android emulators (MuMuPlayer, BlueStacks) — fix the RAM over-allocation that causes in-game stutter |
-| 🧹 **Maintenance** | Cache cleanup, RAM purge, LaunchServices rebuild — automated weekly |
+| 🧹 **Maintenance** | Cache cleanup, RAM purge, LaunchServices rebuild — on demand |
 | 🩺 **Health Check** | One command shows disk, memory, battery, display, and what's still unoptimized |
 | 🐌 **Lag Diagnosis** | Find out *exactly* why your Mac feels slow — CPU, memory, disk I/O, or thermals |
 | ↩️ **Undo** | Revert every single change back to macOS defaults |
@@ -94,9 +94,7 @@ optimal HiDPI resolution, refresh rate, and scaling for that screen.
 | `macbook-pro-14-m1pro` | MacBook Pro 14" M1 Pro (3024×1964, 120 Hz) |
 | `macbook-pro-16-m1max` | MacBook Pro 16" M1 Max (3456×2234, 120 Hz) |
 | `imac-24-m1` | iMac 24" M1 (4480×2520) |
-| `mac-mini-m1` | Mac mini M1 + external display |
 | `external-2k-165hz` | 1440p/2K gaming monitors @ 165 Hz |
-| `external-4k-60hz` | 4K monitors @ 60 Hz |
 | `generic-hidpi` | Any external display |
 
 ```bash
@@ -265,9 +263,8 @@ All of these are **reversible** and **documented**:
 - ❌ Analytics & telemetry data collection
 - ❌ Crash reporter popups
 - ❌ Background auto-update checks
-- ❌ Siri & Dictation background processes
-- ❌ Handoff/Continuity background advertising
-- ❌ AirDrop background scanning
+
+> Siri, Handoff, and AirDrop are **not** changed by this toolkit — manage those in System Settings if desired.
 
 ```bash
 sudo bash scripts/02-disable-tracking.sh
@@ -360,6 +357,20 @@ what's optimized.
 - **Backs off gracefully** — skips anything unsupported on your macOS version
 
 > Always read a script before running it with `sudo`. That's good practice for *any* repo.
+
+### Verify (Phase A medium remediations)
+
+```bash
+bash tests/test-medium-findings.sh
+```
+
+What that gate covers: docs match shipped display profiles; privacy docs match
+`02-disable-tracking.sh`; MuMu `vm.json` writes are verified; gaming-mode RAM
+math is arch-aware; undo removes ram-guardian agents; privacy unload failures
+are reported; GUI Privacy paths are quoted; maintenance is on-demand only.
+
+Details: [docs/remediation-report.md](docs/remediation-report.md) ·
+[docs/VALIDATION.md](docs/VALIDATION.md).
 
 ---
 

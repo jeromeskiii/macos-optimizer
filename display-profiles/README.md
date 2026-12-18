@@ -32,8 +32,6 @@ bash display-profiles/apply.sh
 | `macbook-pro-16-m1max.sh` | MacBook Pro 16" M1 Max | 1728×1117 HiDPI | 120 Hz |
 | `imac-24-m1.sh` | iMac 24" M1 | 2240×1260 HiDPI | 60 Hz |
 | `external-2k-165hz.sh` | 1440p / 2K gaming monitor | 1920×1080 HiDPI | 165 Hz |
-| `external-4k-60hz.sh` | 4K monitor | 1920×1080 HiDPI | 60 Hz |
-| `external-1080p-144hz.sh` | 1080p high-refresh monitor | native | 144 Hz |
 | `generic-hidpi.sh` | Any external display | auto-detect | max |
 
 ---

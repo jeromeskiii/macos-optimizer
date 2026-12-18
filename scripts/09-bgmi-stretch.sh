@@ -23,11 +23,16 @@
 
 set -uo pipefail
 
+_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VM_JSON="$HOME/Library/Application Support/com.netease.mumu.nemux/vms/0/setting/vm.json"
 VM_DIR="$(dirname "$VM_JSON")"
 DP="/Users/rupesh/Desktop/SystemOptimize/bin/displayplacer"
 EXT_ID="EB5A9C86-B577-8BCA-0857-D6964E3302DB"
 INT_ID="37D8832A-2D66-02CA-B9F7-8F30A301B230"
+
+# Verified vm.json helpers (MED-03) — used for get; set_framebuffer wraps vm_set
+# shellcheck source=lib/vm-json.sh
+source "$_SCRIPT_DIR/lib/vm-json.sh"
 
 G=$'\033[32m'; Y=$'\033[33m'; R=$'\033[31m'; D=$'\033[2m'; B=$'\033[1m'; N=$'\033[0m'
 ok()   { echo "  ${G}ok${N} $1"; }
@@ -45,16 +50,13 @@ clean_temp_files() {
 
 set_framebuffer() {
     local w="$1" h="$2"
-    /usr/bin/sed -i '' -E "s/(\"framebufferWidth\"[[:space:]]*:[[:space:]]*)[-0-9]+/\1${w}/" "$VM_JSON"
-    /usr/bin/sed -i '' -E "s/(\"framebufferHeight\"[[:space:]]*:[[:space:]]*)[-0-9]+/\1${h}/" "$VM_JSON"
+    vm_set framebufferWidth "$w" || return 1
+    vm_set framebufferHeight "$h" || return 1
     clean_temp_files
 }
 
 get_framebuffer() {
-    local w h
-    w=$(sed -n 's/.*"framebufferWidth"[[:space:]]*:[[:space:]]*\([0-9]*\).*/\1/p' "$VM_JSON" | head -1)
-    h=$(sed -n 's/.*"framebufferHeight"[[:space:]]*:[[:space:]]*\([0-9]*\).*/\1/p' "$VM_JSON" | head -1)
-    echo "${w}x${h}"
+    echo "$(vm_get framebufferWidth)x$(vm_get framebufferHeight)"
 }
 
 set_display_normal() {

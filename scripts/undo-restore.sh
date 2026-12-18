@@ -74,13 +74,30 @@ ok "Mouse & trackpad restored"
 
 # ---------- Remove agents ----------
 UID_N=$(id -u)
-for a in com.linearmouse.autostart com.user.weekly-maintenance com.user.display-autosetup com.user.memory-watchdog; do
+for a in \
+    com.linearmouse.autostart \
+    com.user.weekly-maintenance \
+    com.user.display-autosetup \
+    com.user.memory-watchdog \
+    com.ramguardian \
+    com.workbuddy.ram-guardian
+do
     P="$HOME/Library/LaunchAgents/$a.plist"
     if [ -f "$P" ]; then
         launchctl bootout "gui/$UID_N/$a" 2>/dev/null
         launchctl unload "$P" 2>/dev/null
         rm -f "$P"
         ok "Removed agent: $a"
+    fi
+done
+
+# Watcher scripts written by ram-cleaner tools (MED-05)
+for w in \
+    "$HOME/Desktop/SystemOptimize/ram_guardian_watch.sh" \
+    "$HOME/.workbuddy-ai/ram-guardian"
+do
+    if [ -e "$w" ]; then
+        rm -rf "$w" 2>/dev/null && ok "Removed ram-guardian path: $w"
     fi
 done
 

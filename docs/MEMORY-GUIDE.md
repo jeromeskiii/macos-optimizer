@@ -99,8 +99,9 @@ memory (never freed).
 Switching to native resolution frees memory but makes the UI less sharp.
 
 ```bash
-# HiDPI (sharp, more RAM)
-bash display-profiles/external-4k-60hz.sh
+# HiDPI (sharp, more RAM) — use a profile that exists for your display
+bash display-profiles/external-2k-165hz.sh
+# or: bash display-profiles/generic-hidpi.sh
 
 # Native (less sharp, less RAM)
 ./bin/displayplacer "id:<your-id> res:3840x2160 hz:60 scaling:off"

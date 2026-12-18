@@ -17,6 +17,7 @@
 set -uo pipefail
 
 # ---------- paths ----------
+_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MUMU_APP="/Applications/MuMuPlayer.app"
 MUMU_DATA="$HOME/Library/Application Support/com.netease.mumu.nemux"
 VM_DIR="$MUMU_DATA/vms/0/setting"
@@ -31,6 +32,20 @@ warn() { echo "  ${Y}!${N} $1"; }
 err()  { echo "  ${R}✗${N} $1"; }
 info() { echo "  ${D}$1${N}"; }
 
+# Page size differs by arch (MED-04)
+page_size() {
+    if [ "$(uname -m)" = "arm64" ]; then echo 16384; else echo 4096; fi
+}
+free_ram_mb() {
+    local ps
+    ps=$(page_size)
+    vm_stat | awk -v ps="$ps" '/Pages free/ {print int($NF*ps/1048576)}'
+}
+
+# Verified vm.json helpers (MED-03)
+# shellcheck source=lib/vm-json.sh
+source "$_SCRIPT_DIR/lib/vm-json.sh"
+
 # ---------- MuMu helpers ----------
 mumu_running() { pgrep -x MuMuEmulator >/dev/null 2>&1 || pgrep -x MuMuPlayer >/dev/null 2>&1; }
 
@@ -42,39 +57,6 @@ mumu_quit() {
         pkill -x MuMuPlayer 2>/dev/null
         sleep 2
     fi
-}
-
-# Read a numeric key from vm.json
-vm_get() {
-    [ -f "$VM_JSON" ] || return 1
-    sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\([-0-9]*\).*/\1/p" "$VM_JSON" | head -1
-}
-
-# Read a boolean key from vm.json
-vm_get_bool() {
-    [ -f "$VM_JSON" ] || return 1
-    grep -o "\"$1\"[[:space:]]*:[[:space:]]*[a-z]*" "$VM_JSON" \
-        | head -1 | sed 's/.*:[[:space:]]*//'
-}
-
-# Write a numeric key in vm.json (in place)
-# NOTE: BSD sed needs -E for "+" — a plain "\+" silently matches nothing.
-vm_set() {
-    local key="$1" val="$2"
-    /usr/bin/sed -i '' -E "s/(\"$key\"[[:space:]]*:[[:space:]]*)[-0-9]+/\1$val/" "$VM_JSON"
-}
-
-# Write a boolean key in vm.json (in place)
-vm_set_bool() {
-    local key="$1" val="$2"
-    /usr/bin/sed -i '' -E \
-        "s/(\"$key\"[[:space:]]*:[[:space:]]*)true/\1$val/; s/(\"$key\"[[:space:]]*:[[:space:]]*)false/\1$val/" \
-        "$VM_JSON"
-}
-
-# BSD sed leaves .!PID!name temp files behind — sweep them up
-vm_cleanup() {
-    rm -f "$VM_DIR"/'.!'*'!vm.json' 2>/dev/null
 }
 
 # ---------- status ----------
@@ -100,7 +82,7 @@ show_status() {
 
     local host_total host_free
     host_total=$(( $(sysctl -n hw.memsize) / 1048576 ))
-    host_free=$(vm_stat | awk '/Pages free/ {print int($NF*16384/1048576)}')
+    host_free=$(free_ram_mb)
     echo "  Host RAM:        ${host_total} MB total, ${host_free} MB free"
     echo "  Host cores:      $(sysctl -n hw.ncpu)"
     echo ""
@@ -144,12 +126,16 @@ apply_profile() {
         info "Backup already exists (vm.json.original)"
     fi
 
-    # --- apply VM settings ---
-    vm_set vmMemoryOfMB "$mem"
-    vm_set vmCpuCount "$cpu"
-    vm_set maxFpsLimit "$fps"
-    vm_set_bool gpuFastMathEnable true
-    vm_set_bool renderQualityEnable false
+    # --- apply VM settings (verified write) ---
+    if ! vm_set vmMemoryOfMB "$mem" \
+        || ! vm_set vmCpuCount "$cpu" \
+        || ! vm_set maxFpsLimit "$fps" \
+        || ! vm_set_bool gpuFastMathEnable true \
+        || ! vm_set_bool renderQualityEnable false; then
+        err "Failed to update vm.json — aborting without host-side changes"
+        vm_cleanup
+        return 1
+    fi
     vm_cleanup
     ok "MuMu VM: ${mem} MB RAM, ${cpu} cores, ${fps} FPS cap, fast-math on"
 
@@ -189,7 +175,7 @@ apply_profile() {
     echo ""
     echo "  ─────────────────────────────────────────────"
     local free_mb
-    free_mb=$(vm_stat | awk '/Pages free/ {print int($NF*16384/1048576)}')
+    free_mb=$(free_ram_mb)
     echo "  ${B}Host RAM free now: ${free_mb} MB${N}"
     echo ""
     echo "  ${G}${B}GAMING MODE READY${N}"

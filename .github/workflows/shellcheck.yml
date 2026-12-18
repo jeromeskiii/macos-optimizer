@@ -16,15 +16,18 @@ jobs:
       - name: Syntax check (bash -n)
         run: |
           fail=0
-          for f in install.sh scripts/*.sh display-profiles/*.sh; do
-            if bash -n "$f"; then
+          for f in install.sh scripts/*.sh scripts/lib/*.sh scripts/*.command display-profiles/*.sh tests/*.sh; do
+            if [ -f "$f" ] && bash -n "$f"; then
               echo "OK   $f"
-            else
+            elif [ -f "$f" ]; then
               echo "FAIL $f"
               fail=1
             fi
           done
           exit $fail
+
+      - name: Medium finding acceptance tests
+        run: bash tests/test-medium-findings.sh
 
       - name: ShellCheck
         uses: ludeeus/action-shellcheck@master

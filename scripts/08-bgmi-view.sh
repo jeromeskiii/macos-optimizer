@@ -51,6 +51,7 @@
 set -uo pipefail
 
 # ---------- your hardware ----------
+_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 EXTERNAL_ID="EB5A9C86-B577-8BCA-0857-D6964E3302DB"
 INTERNAL_ID="37D8832A-2D66-02CA-B9F7-8F30A301B230"
 DISPLAYPLACER="/Users/rupesh/Desktop/SystemOptimize/bin/displayplacer"
@@ -59,6 +60,10 @@ MUMU_DATA="$HOME/Library/Application Support/com.netease.mumu.nemux"
 VM_DIR="$MUMU_DATA/vms/0/setting"
 VM_JSON="$VM_DIR/vm.json"
 VIEW_BACKUP="$VM_DIR/vm.json.beforeview"
+
+# Verified vm.json helpers (MED-03)
+# shellcheck source=lib/vm-json.sh
+source "$_SCRIPT_DIR/lib/vm-json.sh"
 
 # ---------- colours ----------
 G=$'\033[32m'; Y=$'\033[33m'; R=$'\033[31m'; D=$'\033[2m'; B=$'\033[1m'; N=$'\033[0m'
@@ -80,18 +85,8 @@ mumu_quit() {
     fi
 }
 
-# NOTE: BSD sed needs -E for "+" — a plain "\+" silently matches nothing.
-vm_set() {
-    /usr/bin/sed -i '' -E "s/(\"$1\"[[:space:]]*:[[:space:]]*)[-0-9]+/\1$2/" "$VM_JSON"
-}
-vm_cleanup() { rm -f "$VM_DIR"/'.!'*'!vm.json' 2>/dev/null; }
-
 current_res() {
     "$DISPLAYPLACER" list 2>/dev/null | awk '/^Resolution:/{print $2; exit}'
-}
-vm_get() {
-    [ -f "$VM_JSON" ] || return 1
-    sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\([-0-9]*\).*/\1/p" "$VM_JSON" | head -1
 }
 
 # ---------- apply a view ----------
@@ -121,10 +116,14 @@ apply_view() {
             ok "Config backed up to vm.json.beforeview"
     fi
 
-    # --- 3. set the emulator framebuffer ---
-    vm_set framebufferWidth  "$disp_w"
-    vm_set framebufferHeight "$disp_h"
-    vm_set framebufferDPI    "$dpi"
+    # --- 3. set the emulator framebuffer (verified) ---
+    if ! vm_set framebufferWidth  "$disp_w" \
+        || ! vm_set framebufferHeight "$disp_h" \
+        || ! vm_set framebufferDPI    "$dpi"; then
+        err "Failed to update MuMu framebuffer in vm.json"
+        vm_cleanup
+        return 1
+    fi
     vm_cleanup
     ok "MuMu framebuffer: ${disp_w}x${disp_h} @ ${dpi} dpi"
 

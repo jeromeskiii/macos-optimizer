@@ -129,7 +129,7 @@ if s contains "EVERYTHING" then
 else if s contains "Performance" then
 	do shell script "bash " & quoted form of (sd & "/scripts/01-system-optimize.sh")
 else if s contains "Privacy" then
-	do shell script "osascript -e 'do shell script \\"bash " & sd & "/scripts/02-disable-tracking.sh\\" with administrator privileges'"
+	do shell script "bash " & quoted form of (sd & "/scripts/02-disable-tracking.sh") with administrator privileges
 else if s contains "Display" then
 	do shell script "bash " & quoted form of (sd & "/scripts/03-display-setup.sh")
 else if s contains "Mouse" then

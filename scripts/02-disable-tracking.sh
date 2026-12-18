@@ -37,12 +37,24 @@ defaults write /Library/Preferences/com.apple.CrashReporter DialogType -string "
 sudo -u "${SUDO_USER:-$USER}" defaults write com.apple.CrashReporter DialogType -string "none" 2>/dev/null
 ok "Crash reporter dialogs: OFF (still logs locally)"
 
-# --- 4. Unload telemetry daemons ---
+# --- 4. Unload telemetry daemons (may fail under SIP — report honestly) ---
 for d in \
     /System/Library/LaunchDaemons/com.apple.analyticsd.plist \
     /System/Library/LaunchDaemons/com.apple.diagnosticd.plist
 do
-    [ -f "$d" ] && launchctl unload -w "$d" 2>/dev/null && ok "Unloaded: $(basename "$d")"
+    base=$(basename "$d")
+    if [ ! -f "$d" ]; then
+        warn "Skip unload (missing): $base"
+        continue
+    fi
+    unload_err=$(launchctl unload -w "$d" 2>&1)
+    unload_rc=$?
+    if [ "$unload_rc" -eq 0 ]; then
+        ok "Unloaded: $base"
+    else
+        warn "Could not unload $base (rc=$unload_rc) — prefs above still apply; SIP/OS may block this"
+        [ -n "$unload_err" ] && echo "      ${DIM}${unload_err}${RESET}"
+    fi
 done
 
 # --- 5. Software update background activity ---

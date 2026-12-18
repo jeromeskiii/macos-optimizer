@@ -33,9 +33,15 @@ status() {
 
 kill_emu() {
     sec "KILL EMULATORS / SIMULATORS"
-    local pids; pids=$(mu_pids)
+    local pids ans
+    pids=$(mu_pids)
     if [[ -z "$pids" ]]; then ok "Nothing running — nothing to kill."; return; fi
     printf "  Targets: %s\n" "$pids"
+    read -r -p "  Force-quit these processes? [y/N] " ans
+    if [[ ! "$ans" =~ ^[Yy]$ ]]; then
+        warn "Aborted — nothing killed."
+        return 1
+    fi
     pkill -TERM -x MuMuEmulator MuMuPlayer Simulator SimulatorTrampoline 2>/dev/null
     pkill -TERM -f launchd_sim 2>/dev/null
     sleep 2
